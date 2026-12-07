@@ -1,7 +1,7 @@
-# IETsupport branded builds, trimmed from flutter-build.yml.
-#   Windows x64:  IETsupport-Remote.exe   (full client, for the technician)
-#                 IETsupport.exe  (incoming-only, for the customer)
-#   Linux x86_64: IETsupport-x86_64.AppImage (incoming-only)
+# IET Connect branded builds, trimmed from flutter-build.yml.
+#   Windows x64:  IET-Connect-Remote.exe   (full client, for the technician)
+#                 IET-Connect.exe  (incoming-only, for the customer)
+#   Linux x86_64: IET-Connect-x86_64.AppImage (incoming-only)
 # Run it from the Actions tab ("IET Build" -> Run workflow) or: gh workflow run iet-build.yml
 name: IET Build
 
@@ -52,8 +52,8 @@ jobs:
       fail-fast: false
       matrix:
         variant:
-          - { name: IETsupport-Remote, incoming_only: "N" }
-          - { name: IETsupport, incoming_only: "Y" }
+          - { name: IET-Connect-Remote, incoming_only: "N" }
+          - { name: IET-Connect, incoming_only: "Y" }
     env:
       ETS_APP_NAME: ${{ matrix.variant.name }}
       ETS_INCOMING_ONLY: ${{ matrix.variant.incoming_only }}
@@ -170,7 +170,7 @@ jobs:
           files: ./out/${{ matrix.variant.name }}.exe
 
   linux:
-    name: linux IETsupport
+    name: linux IET-Connect
     needs: [generate-bridge]
     runs-on: ubuntu-22.04
     steps:
@@ -262,7 +262,7 @@ jobs:
             apt-get remove -y libopus-dev || true
           run: |
             git config --global --add safe.directory "*"
-            export ETS_APP_NAME="IETsupport"
+            export ETS_APP_NAME="IET-Connect"
             export ETS_INCOMING_ONLY="Y"
             export ETS_SERVER="${{ env.ETS_SERVER }}"
             export ETS_KEY="${{ env.ETS_KEY }}"
@@ -338,18 +338,18 @@ jobs:
           popd
           mkdir -p out
           # appimage-builder ran as root, so its output is root-owned
-          sudo mv ./appimage/rustdesk-${{ env.VERSION }}-*.AppImage ./out/IETsupport-x86_64.AppImage
-          sudo chown "$(id -u):$(id -g)" ./out/IETsupport-x86_64.AppImage
+          sudo mv ./appimage/rustdesk-${{ env.VERSION }}-*.AppImage ./out/IET-Connect-x86_64.AppImage
+          sudo chown "$(id -u):$(id -g)" ./out/IET-Connect-x86_64.AppImage
 
       - name: Upload artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: IETsupport-linux-x86_64
-          path: ./out/IETsupport-x86_64.AppImage
+          name: IET-Connect-linux-x86_64
+          path: ./out/IET-Connect-x86_64.AppImage
 
       - name: Publish release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
-          files: ./out/IETsupport-x86_64.AppImage
+          files: ./out/IET-Connect-x86_64.AppImage
